@@ -5,3 +5,6 @@
 lib/
 node_modules/
 .eslintcache
+
+# AppMap
+tmp/appmap/
