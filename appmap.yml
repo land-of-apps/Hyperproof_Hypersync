@@ -1,0 +1,5 @@
+name: hypersync-sdk
+language: javascript
+appmap_dir: tmp/appmap
+packages:
+- path: src
