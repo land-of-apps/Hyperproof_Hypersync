@@ -10,7 +10,7 @@ CLI 3.206.0; 243 recordings), run inside a Docker container.
 > ⚠️ **How this analysis works.** AppMap records every function call, argument, return value and
 > HTTP request while tests run. The existing tests replace the vendor with mocked `ApiClient`
 > methods, so the paging loops never meet a real HTTP reply. Seven scenario tests were written for
-> this analysis: they run `RestDataSourceBase` with the real `ApiClient` against a fake vendor, an
+> this analysis: they run `RestDataSourceBase` with the real `ApiClient` against a mock vendor, an
 > HTTP server on 127.0.0.1 that pages a user list and can repeat its cursor, rate-limit, reject the
 > token or answer with HTML. No real vendor, account or Hyperproof service was used. Every test
 > asserts what a caller should see, so a failing test is a finding. Produced with the beta
@@ -47,7 +47,7 @@ count and recorded values
 **Background.** For proofs, the SDK fetches one page per sync step and hands the page's cursor
 back as `nextPage`; the Hyperproof sync service then calls again with it. That service is not in
 this repository, so the test stands in for it with a loop that calls `getData` again with each
-`nextPage`, the way a sync does. The fake vendor answers `page2` with the same user and the same
+`nextPage`, the way a sync does. The mock vendor answers `page2` with the same user and the same
 cursor until it has served 25 pages.
 
 ```
@@ -155,7 +155,7 @@ package's own name and two `…/src` import paths so the existing tests load.
 ### Tests written for this analysis
 
 `src/hypersync/appmapScenarios.test.ts`: 4 pass (normal paging, rate limit, rejected token, HTML
-reply) and 3 fail (the findings). The fake vendor is in the same file.
+reply) and 3 fail (the findings). The mock vendor is in the same file.
 
 ### Existing problems
 
@@ -167,8 +167,8 @@ outside this repository (`Cannot find module '/merge/src/json/messages.json'`). 
 
 The SDK's egress guard (`@hyperproof/integration-sdk` `util/ssrfGuard`) refuses IP-literal hosts,
 resolves every other host over DNS-over-HTTPS with public resolvers, and refuses private or
-reserved addresses, so a fake vendor on 127.0.0.1 cannot be reached as-is. For the scenario test
-file only, the guard's `resolveSafeAddresses` answers the fake vendor's hostname
+reserved addresses, so a mock vendor on 127.0.0.1 cannot be reached as-is. For the scenario test
+file only, the guard's `resolveSafeAddresses` answers the mock vendor's hostname
 (`fake-vendor.test`) with `127.0.0.1`; every other hostname still goes through the real resolver,
 and the scheme check, IP-literal check and address pinning run unchanged. The paging loops `await`
 each request, so recordings show each page as its own top-level step; counts come from
