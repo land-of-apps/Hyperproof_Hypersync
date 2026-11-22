@@ -1,0 +1,72 @@
+{
+  "title": "After the fix: a repeated cursor stops the proof sync",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Proof cursor fix",
+  "hide": [
+    "dataSource",
+    "resolveUrlTokens",
+    "createPaginator",
+    "isConnectorLevelPaging",
+    "answer",
+    "json",
+    "validateResponse",
+    "ensureDataSetArray",
+    "getPropertyValue",
+    "processResponse",
+    "applyJoins",
+    "applyLookups",
+    "applyFilter",
+    "isArrayResult",
+    "applyTransforms",
+    "dropEmptyRows",
+    "initTokenContext",
+    "resolveTokens",
+    "paginateQueryString",
+    "calcUrlDelimiter",
+    "isFirstPage",
+    "Logger",
+    "log",
+    "consoleLog",
+    "GET /users",
+    "applySort",
+    "getAdditionalContext",
+    "isValidUrl",
+    "runJobLevelSync"
+  ],
+  "steps": [
+    {
+      "at": "getData#1",
+      "heading": "1 \u00b7 Sync step 1: page 1 \u2192 next cursor page2"
+    },
+    {
+      "at": "getData#2",
+      "heading": "2 \u00b7 Sync step 2: page2 \u2192 next cursor page2 again"
+    }
+  ],
+  "notes": [
+    {
+      "kind": "ok",
+      "mono": true,
+      "heading": "RestDataSourceBase.ts, job-level paging",
+      "lines": [
+        "if (nextPage === page) throw new Error(",
+        "  `... returned the paging cursor it was asked for ...`)"
+      ],
+      "after": "getNextPage#2"
+    },
+    {
+      "after": "getNextPage#2",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "getData raises: the sync stops after 2 requests, instead of 25 copies of one user in the proof"
+      ]
+    }
+  ],
+  "lift": [
+    "getData",
+    "getNextPage",
+    "getDataFromUrl",
+    "paginateRequest"
+  ]
+}

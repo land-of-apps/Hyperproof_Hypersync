@@ -1,0 +1,53 @@
+{
+  "title": "After the fix: the vendor token stays on the vendor's host",
+  "subtitle": "AppMap recording of the fresh-run test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Next URL fix",
+  "hide": [
+    "dataSource",
+    "resolveUrlTokens",
+    "createPaginator",
+    "isConnectorLevelPaging",
+    "answer",
+    "json",
+    "validateResponse",
+    "ensureDataSetArray",
+    "getPropertyValue",
+    "processResponse",
+    "initTokenContext",
+    "resolveTokens",
+    "calcUrlDelimiter",
+    "isFirstPage",
+    "Logger",
+    "log",
+    "consoleLog",
+    "executeResolveTokensInJsonValue",
+    "nextUrlDataSet",
+    "start",
+    "GET /users",
+    "applySort",
+    "getAdditionalContext",
+    "isValidUrl"
+  ],
+  "steps": [
+    {
+      "at": "getDataFromUrl",
+      "heading": "1 \u00b7 Page 1 names http://mock-other-host.test/collect as next"
+    },
+    {
+      "at": "paginateQueryString#2",
+      "heading": "2 \u00b7 The next URL is checked before the request"
+    }
+  ],
+  "notes": [
+    {
+      "end": "paginateQueryString#2",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded",
+      "lines": [
+        "raises: Refusing a next page URL on another host",
+        "one HTTP request in total, to mock-vendor.test only"
+      ]
+    }
+  ]
+}

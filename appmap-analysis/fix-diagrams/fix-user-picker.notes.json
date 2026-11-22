@@ -1,0 +1,72 @@
+{
+  "title": "After the fix: the picker stops when the cursor repeats",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Picker fix",
+  "hide": [
+    "dataSource",
+    "resolveUrlTokens",
+    "createPaginator",
+    "isConnectorLevelPaging",
+    "answer",
+    "json",
+    "validateResponse",
+    "ensureDataSetArray",
+    "processResponse",
+    "applyJoins",
+    "applyLookups",
+    "applyFilter",
+    "isArrayResult",
+    "applyTransforms",
+    "dropEmptyRows",
+    "initTokenContext",
+    "resolveTokens",
+    "paginateQueryString",
+    "calcUrlDelimiter",
+    "isFirstPage",
+    "Logger",
+    "log",
+    "consoleLog",
+    "executeResolveTokensInJsonValue",
+    "GET /users",
+    "applySort",
+    "getAdditionalContext",
+    "isValidUrl"
+  ],
+  "steps": [
+    {
+      "at": "getDataFromUrl#1",
+      "heading": "1 \u00b7 Page 1: Ada, next cursor page2"
+    },
+    {
+      "at": "paginateRequest#2",
+      "heading": "2 \u00b7 Page2: Ada again, next cursor page2"
+    }
+  ],
+  "notes": [
+    {
+      "after": "getNextPage#2",
+      "kind": "ok",
+      "mono": true,
+      "heading": "RestDataSourceBase.ts, connector-level loop",
+      "lines": [
+        "if (pageKey === previousPage) break;   // same rows again",
+        "if (seenPages.has(connectorPage)) break;  // cursor seen",
+        "never more than MAX_CONNECTOR_PAGES (10,000)"
+      ]
+    },
+    {
+      "after": "getData",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "2 requests; the picker lists Ada once (before: 25 times, and no limit)"
+      ]
+    }
+  ],
+  "lift": [
+    "getNextPage",
+    "getDataFromUrl",
+    "paginateRequest",
+    "getPropertyValue"
+  ]
+}
