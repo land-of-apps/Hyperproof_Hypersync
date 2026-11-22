@@ -15,6 +15,15 @@ import {
   PagingType
 } from '@hyperproof/hypersync-models';
 import jsonata from 'jsonata';
+
+/** True when url is relative, or has the same scheme, host and port as baseUrl. */
+function isSameOrigin(url: string, baseUrl: string): boolean {
+  try {
+    return new URL(url, baseUrl).origin === new URL(baseUrl).origin;
+  } catch {
+    return false;
+  }
+}
 import set from 'lodash/set';
 
 const HEADER_PREFIX = 'header:'; // Prefix indicating property found in response header
@@ -240,6 +249,11 @@ export class NextTokenPaginator extends Paginator {
 
     switch (this.tokenType) {
       case NextTokenType.Url:
+        // The next-page URL comes from the vendor's reply. The request carries the data
+        // source's credentials, so follow it only on the vendor's own host.
+        if (baseUrl && !isSameOrigin(page as string, baseUrl)) {
+          throw new Error(`Refusing a next page URL on another host: ${new URL(page as string).origin}`);
+        }
         return page as string;
       case NextTokenType.Token: {
         const [path, ...query] = relativeUrl.split('?');

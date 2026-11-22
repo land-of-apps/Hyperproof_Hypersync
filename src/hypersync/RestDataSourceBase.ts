@@ -56,6 +56,9 @@ interface IPredicateClause {
  * Connectors should override this class and add support for service-specific
  * functionality.
  */
+/** Upper limit on pages fetched in one connector-level paging loop. */
+export const MAX_CONNECTOR_PAGES = 10000;
+
 export class RestDataSourceBase<TDataSet extends IDataSet = IDataSet> extends DataSourceBase {
   protected config: IRestDataSourceConfig<TDataSet>;
   protected apiClient: ApiClient;
@@ -570,7 +573,16 @@ export class RestDataSourceBase<TDataSet extends IDataSet = IDataSet> extends Da
       const results: any = [];
       let connectorPage: string | undefined;
       let response;
+      // A vendor that repeats a cursor, or ignores the page number and sends the same page
+      // again, would otherwise keep this loop going (and growing) for as long as it does so.
+      const seenPages = new Set<string>();
+      let previousPage: string | undefined;
+      let pageCount = 0;
       do {
+        if (++pageCount > MAX_CONNECTOR_PAGES) {
+          Logger.warn(`RestDataSourceBase: Stopped paging '${dataSetName}' after ${MAX_CONNECTOR_PAGES} pages.`);
+          break;
+        }
         const { pagedRelativeUrl, pagedMessageBody } = paginator.paginateRequest(
           relativeUrl,
           baseUrl,
@@ -596,14 +608,25 @@ export class RestDataSourceBase<TDataSet extends IDataSet = IDataSet> extends Da
           return response;
         }
 
-        if (dataSet.property) {
-          const resultsAtProperty = await this.getPropertyValue(response.data, dataSet.property);
-          results.push(...((resultsAtProperty ?? []) as DataObject[]));
-        } else {
-          results.push(...(response.data ?? []));
+        const pageRows = dataSet.property
+          ? ((await this.getPropertyValue(response.data, dataSet.property)) ?? [])
+          : response.data ?? [];
+        const pageKey = JSON.stringify(pageRows);
+        if (pageCount > 1 && pageKey === previousPage) {
+          Logger.warn(`RestDataSourceBase: '${dataSetName}' returned the same page again; stopped paging.`);
+          break;
         }
+        previousPage = pageKey;
+        results.push(...(pageRows as DataObject[]));
 
         connectorPage = await paginator.getNextPage(dataSet, response.data, response.headers, baseUrl);
+        if (connectorPage !== undefined) {
+          if (seenPages.has(connectorPage)) {
+            Logger.warn(`RestDataSourceBase: '${dataSetName}' repeated the paging cursor '${connectorPage}'; stopped paging.`);
+            break;
+          }
+          seenPages.add(connectorPage);
+        }
       } while (connectorPage !== undefined);
       return {
         ...response,
@@ -643,6 +666,14 @@ export class RestDataSourceBase<TDataSet extends IDataSet = IDataSet> extends Da
         response.headers,
         baseUrl
       );
+      // A vendor that answers a page with the cursor it was asked for would make the sync
+      // request that page, and add its rows to the proof, over and over. Stop the sync with an
+      // error rather than build a proof from repeated rows.
+      if (nextPage !== undefined && page !== undefined && String(nextPage) === String(page)) {
+        throw new Error(
+          `Data set '${dataSetName}': the vendor returned the paging cursor it was asked for ('${page}'), so paging would never end.`
+        );
+      }
       return {
         ...response,
         source: baseUrl ? new URL(relativeUrl, baseUrl).toString() : relativeUrl,
