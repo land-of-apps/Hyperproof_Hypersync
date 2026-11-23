@@ -1,0 +1,10 @@
+# Each picture in this showcase and the interactive diagram it should open.
+# 'local' is relative to this folder. Fill in 'hosted' once the diagram is published somewhere.
+repeat-cursor:
+  asset: assets/finding-repeat-cursor.png
+  local: ../../diagrams/interactive/1-repeat-cursor.html
+  hosted: ""
+user-picker:
+  asset: assets/finding-user-picker.png
+  local: ../../diagrams/interactive/2-user-picker.html
+  hosted: ""

@@ -1,0 +1,29 @@
+# Hyperproof's colors, sampled from a screenshot of hyperproof.io on Nov 20 2026:
+# navy header and panels, blue-to-indigo hero, orange buttons and figures, lavender tagline.
+# The site's font was not identified; Inter stands in.
+colors:
+  background: "#0d2247"
+  foreground: "#ffffff"
+  card: "#132a5c"
+  card-foreground: "#ffffff"
+  primary: "#ff8c00"
+  primary-foreground: "#0d2247"
+  secondary: "#10214f"
+  secondary-foreground: "#ffffff"
+  muted: "#1c3570"
+  muted-foreground: "#b9c3dd"
+  accent: "#b1a4eb"
+  accent-foreground: "#0d2247"
+  border: rgba(177, 164, 235, 0.25)
+  support: "#8d9ac0"
+  caption-chip: rgba(13, 34, 71, 0.9)
+  caption-text: "#ffffff"
+  caption-word: "#ff8c00"
+fonts:
+  display: '"Inter", ui-sans-serif, system-ui, sans-serif'
+  body: '"Inter", ui-sans-serif, system-ui, sans-serif'
+  load:
+    - https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap
+atmosphere:
+  gradient-stage: "linear-gradient(180deg, #0d2247 0%, #10214f 45%, #1d1f73 100%)"
+  gradient-accent: "linear-gradient(90deg, #ff8c00 0%, #f76a0c 100%)"

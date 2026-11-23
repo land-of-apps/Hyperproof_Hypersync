@@ -1,0 +1,169 @@
+meta:
+  title: Hyperproof's Hypersync SDK, as it ran (TikTok)
+  description: "AppMap ran Hyperproof's Hypersync SDK tests, recorded a trace of each one, and found two places where a repeated next-page cursor from a vendor service puts copies into a proof or a picker. Each finding has its trace, a diagram and a failing test."
+  notes: "For Hyperproof engineers and Forgepoint. Shape and pacing follow Kevin's appmap-analyze explainer (Nov 19): title, why, target, new tests, traces, failing tests, findings, what works, report and close. Colors are Hyperproof's own, sampled from hyperproof.io (theme.yaml); the AppMap mark is stamped on every picture and graphic. Captions are written to be spoken: they are the voiceover script (see voiceover.md), and viewers can turn the voice off and read them. The two finding pictures are the appmap-diagram skill's real output, re-colored by tools/brand_diagrams.py; each one links to its interactive diagram (links.yaml). The traces come from tests against a fake vendor service on the same machine. The diagrams use short traces (the fake vendor repeats 3 times); the full tests repeat 25 times."
+  loop: true
+  view: embed
+  captionStyle: chip
+  embedCaptions: true
+  soundtrack:
+    src: hypersync-sdk-findings-tiktok-voiceover
+    sync: true
+publish:
+  youtube43:
+    title: AppMap on Hyperproof's Hypersync SDK
+  caption: "AppMap ran Hyperproof's Hypersync SDK tests, traced each one, and found two ways a repeated cursor from a vendor puts copies into audit evidence, each with its trace, a diagram and a failing test."
+
+scenes:
+- id: intro
+  theme: statement
+  eyebrow: AppMap runtime analysis
+  title: Hyperproof's Hypersync SDK, as it ran
+  captions:
+  - text: We recorded Hyperproof's Hypersync SDK with AppMap while its tests ran.
+    durationMs: 5450
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: "AppMap logo: a white A on a pink circle"
+    frame: mark
+
+  durationMs: 5450
+- id: target
+  theme: console
+  eyebrow: What we looked at
+  title: A Hypersync builds a proof
+  note: "Graphic hypersync.tsx: the proof comes in at 2 s, the cursor line at 3.5 s. Explains the bespoke names Hypersync, proof and cursor."
+  captions:
+  - text: A Hypersync pulls data from another service into a proof, the evidence an auditor sees.
+    durationMs: 6075
+  media:
+    kind: graphic
+    graphic: hypersync
+    alt: "A vendor service such as an identity provider sends users page by page, each page with a cursor that says what to ask for next; the Hypersync SDK turns them into a proof, the dated evidence an auditor reads"
+    frame: full
+
+  durationMs: 6075
+- id: tests
+  theme: console
+  eyebrow: Step 1
+  title: Seven new tests for untested paths
+  note: "Graphic scenario-tests.tsx: the mock vendor comes in at 2 s."
+  captions:
+  - text: We added seven tests against a mock vendor service.
+    durationMs: 3900
+  - text: We ran a local copy in our own Docker. No live service was touched.
+    durationMs: 4875
+  media:
+    kind: graphic
+    graphic: scenario-tests
+    alt: "Seven new tests, such as the vendor repeats its cursor and the vendor says slow down, all talking to a mock vendor service on the same machine"
+    frame: full
+
+  durationMs: 8775
+- id: token-host
+  theme: console
+  eyebrow: Finding · second run
+  title: A next-page link can take the vendor's token elsewhere
+  captions:
+  - text: "A second run found one more: a next-page link to another host receives the vendor's token."
+    durationMs: 6400
+  media:
+    kind: image
+    asset: finding-token-host
+    alt: "AppMap trace: page 1 names another host as the next page, and the SDK sends the request there with the vendor's token"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 6400
+- id: repeat-cursor
+  theme: console
+  eyebrow: Finding · the proof
+  title: One user, listed many times
+  note: "Picture links to ../../diagrams/interactive/1-repeat-cursor.html (links.yaml)."
+  captions:
+  - text: If a vendor repeats its next-page cursor, the proof lists the same user again and again.
+    durationMs: 5950
+  - text: Twenty-five times in our test, only because our mock vendor stopped there.
+    durationMs: 4775
+  media:
+    kind: image
+    asset: finding-repeat-cursor
+    alt: "Diagram: the vendor answers page2 with the cursor page2 again; the SDK asks for page2 again and again; the proof holds Ada, Ada, Ada"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 10725
+- id: repeat-cursor-fix
+  theme: console
+  eyebrow: Fix · the proof
+  title: Stop the sync on a repeated cursor
+  captions:
+  - text: The fix stops the sync with an error when the vendor returns the cursor it was asked for.
+    durationMs: 5500
+  media:
+    kind: image
+    asset: diff-repeat-cursor
+    alt: 'Code change: Stop the sync on a repeated cursor'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 5500
+- id: repeat-cursor-after
+  theme: console
+  eyebrow: After the fix · the proof
+  title: The sync stops
+  captions:
+  - text: After the fix, the sync stops after two requests, instead of building a proof from repeated rows.
+    durationMs: 6375
+  - text: Accept this fix?
+    durationMs: 2125
+  media:
+    kind: image
+    asset: fix-repeat-cursor
+    alt: 'AppMap trace after the fix: The sync stops'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 8500
+- id: user-picker
+  theme: console
+  eyebrow: Finding · the picker
+  title: The same name, twenty-five times
+  note: "Picture links to ../../diagrams/interactive/2-user-picker.html (links.yaml)."
+  captions:
+  - text: The same repeat fills the user picker with one name, over and over.
+    durationMs: 4700
+  - text: Page-number paging does it too, and nothing in the S D K limits it.
+    durationMs: 4625
+  media:
+    kind: image
+    asset: finding-user-picker
+    alt: "Diagram: the user picker asks for a page, gets the same page back as the next one, and asks again; the picker shows Ada many times"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 9325
+- id: outro
+  theme: console
+  eyebrow: Review
+  title: Three fixes, ready to review
+  note: "Graphic report-close.tsx: the install line comes in at 2.5 s."
+  captions:
+  - text: The other fixes are on the appmap-fix branch too, with their tests.
+    durationMs: 4550
+  - text: Which fixes would you like to accept?
+    durationMs: 2825
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: 'AppMap logo: a white A on a pink circle'
+    frame: mark
+  durationMs: 7375
