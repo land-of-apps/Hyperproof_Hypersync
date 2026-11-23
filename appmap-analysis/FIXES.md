@@ -26,3 +26,8 @@ after 25 pages. Before this fix the SDK had no page limit; see `FRESH-RUN.md`.
 | 1 | A vendor whose cursor legitimately stays the same between pages (none known) would stop syncing | Low | The error names the data set and the cursor |
 | 2 | Two consecutive pages with identical rows end paging early; a data set above 10,000 pages is cut off | Very low / low | The warning in the log says why paging stopped; raise `MAX_CONNECTOR_PAGES` if needed |
 | N1 | A vendor whose next-page links point to a different host (for example a CDN or regional API) stops paging | Low to medium for some vendors | Make the allowed hosts configurable per data source if such a vendor exists |
+
+## Before and after, as AppMap recorded it
+
+Each fix's before graph, code change and after graph are side by side in
+[`before-after/BEFORE-AFTER.md`](before-after/BEFORE-AFTER.md).
